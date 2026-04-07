@@ -1,0 +1,159 @@
+import os
+from dotenv import load_dotenv
+
+# .env 파일 자동 로드 (가장 먼저 실행)
+load_dotenv()
+
+# 안전한 변환 함수
+def get_env_var(key, default=None, warn_if_missing=False):
+	value = os.getenv(key)
+	if (value is None or value == ''):
+		if warn_if_missing:
+			print(f'⚠️  환경 변수 {key}가 .env에 없습니다.')
+		return default
+	return value
+
+def get_bool(key, default=False):
+	v = os.getenv(key)
+	if v is None or v == '':
+		return default
+	return str(v).lower() in ['1', 'true', 'yes', 'on']
+
+def get_int(key, default=0):
+	v = os.getenv(key)
+	try:
+		return int(v)
+	except (TypeError, ValueError):
+		return default
+
+def get_float(key, default=0.0):
+	v = os.getenv(key)
+	try:
+		return float(v)
+	except (TypeError, ValueError):
+		return default
+
+# 필수 키
+AGGRESSIVE_MODE = get_bool('AGGRESSIVE_MODE', False)
+UPBIT_ACCESS_KEY = get_env_var('UPBIT_ACCESS_KEY', '', warn_if_missing=False)
+UPBIT_SECRET_KEY = get_env_var('UPBIT_SECRET_KEY', '', warn_if_missing=False)
+TELEGRAM_BOT_TOKEN = get_env_var('TELEGRAM_BOT_TOKEN', '', warn_if_missing=False)
+TELEGRAM_CHAT_ID = get_env_var('TELEGRAM_CHAT_ID', '', warn_if_missing=False)
+TELEGRAM_CONTROL_ENABLED = get_bool('TELEGRAM_CONTROL_ENABLED', True)
+TELEGRAM_CONTROL_POLL_INTERVAL = get_int('TELEGRAM_CONTROL_POLL_INTERVAL', 2)
+TELEGRAM_CONFIRM_TIMEOUT_SECONDS = get_int('TELEGRAM_CONFIRM_TIMEOUT_SECONDS', 60)
+TELEGRAM_CONTROL_RETRY_INTERVAL_SECONDS = get_int('TELEGRAM_CONTROL_RETRY_INTERVAL_SECONDS', 2)
+TELEGRAM_CONTROL_MAX_RETRY_COUNT = get_int('TELEGRAM_CONTROL_MAX_RETRY_COUNT', 10)
+TELEGRAM_CONTROL_MAX_WAIT_SECONDS = get_int('TELEGRAM_CONTROL_MAX_WAIT_SECONDS', 30)
+TELEGRAM_ALERT_RATE_LIMIT_SECONDS = get_int('TELEGRAM_ALERT_RATE_LIMIT_SECONDS', 30)
+BOT_CONTROL_FILE = get_env_var('BOT_CONTROL_FILE', 'bot_control.json')
+BOT_RUNTIME_STATUS_FILE = get_env_var('BOT_RUNTIME_STATUS_FILE', 'bot_runtime_status.json')
+
+# 마켓 상수
+BTC_MARKET = get_env_var('BTC_MARKET', 'KRW-BTC')
+ETH_MARKET = get_env_var('ETH_MARKET', 'KRW-ETH')
+MARKETS = [BTC_MARKET, ETH_MARKET]
+TRADE_MARKETS = [ETH_MARKET]
+
+# 거래/실행 관련
+BUY_AMOUNT_KRW = get_int('BUY_AMOUNT_KRW', 1000000)
+INITIAL_CAPITAL_KRW = get_int('INITIAL_CAPITAL_KRW', 1000000)
+# 테스트 모드(페이퍼) 시작 자본은 INITIAL_CAPITAL_KRW와 동일 기준 사용
+PAPER_START_BALANCE_KRW = get_int('PAPER_START_BALANCE_KRW', INITIAL_CAPITAL_KRW)
+DRY_RUN = get_bool('DRY_RUN', True)
+
+# BTC 필터 관련
+BTC_FILTER_ENABLED = get_bool('BTC_FILTER_ENABLED', False)
+BTC_FILTER_CANDLE_UNIT = get_int('BTC_FILTER_CANDLE_UNIT', 15)
+BTC_EXIT_CANDLE_UNIT = get_int('BTC_EXIT_CANDLE_UNIT', 15)
+BTC_TREND_LOOKBACK = get_int('BTC_TREND_LOOKBACK', 30)
+BTC_MA_PERIOD = get_int('BTC_MA_PERIOD', 10)
+BTC_VOLATILITY_LOOKBACK = get_int('BTC_VOLATILITY_LOOKBACK', 10)
+BTC_VOLATILITY_EXIT_MULTIPLIER = get_float('BTC_VOLATILITY_EXIT_MULTIPLIER', 2.0)
+BTC_FIXED_EXIT_DROP_PERCENT = get_float('BTC_FIXED_EXIT_DROP_PERCENT', 2.0)
+BTC_WICK_MIN_BODY_RATIO = get_float('BTC_WICK_MIN_BODY_RATIO', 0.5)
+BTC_WICK_ABS_LIMIT_RATIO = get_float('BTC_WICK_ABS_LIMIT_RATIO', 2.0)
+
+# ETH 진입 관련
+ETH_ENTRY_CANDLE_UNIT = get_int('ETH_ENTRY_CANDLE_UNIT', 1)
+PUMP_LOOKBACK_SECONDS = get_int('PUMP_LOOKBACK_SECONDS', 60)
+PUMP_THRESHOLD_PERCENT = get_float('PUMP_THRESHOLD_PERCENT', 1.0)
+MAX_ENTRY_CHANGE_PERCENT = get_float('MAX_ENTRY_CHANGE_PERCENT', 2.0)
+MIN_UP_CANDLES = get_int('MIN_UP_CANDLES', 2)
+ENTRY_SPEED_TICKS = get_int('ENTRY_SPEED_TICKS', 3)
+MIN_TICK_SPEED_PERCENT = get_float('MIN_TICK_SPEED_PERCENT', 0.2)
+RECENT_SPIKE_TICKS = get_int('RECENT_SPIKE_TICKS', 3)
+MAX_RECENT_SPIKE_PERCENT = get_float('MAX_RECENT_SPIKE_PERCENT', 1.5)
+ETH_VOLUME_LOOKBACK = get_int('ETH_VOLUME_LOOKBACK', 10)
+ETH_VOLUME_SPIKE_MULTIPLIER = get_float('ETH_VOLUME_SPIKE_MULTIPLIER', 2.0)
+ETH_UPPER_WICK_RATIO_LIMIT = get_float('ETH_UPPER_WICK_RATIO_LIMIT', 1.5)
+ETH_HARD_STOP_LOSS_PERCENT = get_float('ETH_HARD_STOP_LOSS_PERCENT', 2.0)
+
+# 청산/리스크 관리
+TRAILING_STOP_PERCENT = get_float('TRAILING_STOP_PERCENT', 1.0)
+STOP_LOSS_PERCENT = get_float('STOP_LOSS_PERCENT', 2.0)
+TAKE_PROFIT_PERCENT = get_float('TAKE_PROFIT_PERCENT', 2.0)
+PARTIAL_TAKE_PROFIT_PERCENT = get_float('PARTIAL_TAKE_PROFIT_PERCENT', 2.5)
+PARTIAL_TAKE_PROFIT_RATIO = get_float('PARTIAL_TAKE_PROFIT_RATIO', 0.5)
+BREAKEVEN_ARM_PERCENT = get_float('BREAKEVEN_ARM_PERCENT', 0.5)
+TIME_STOP_MINUTES = get_int('TIME_STOP_MINUTES', 60)
+TIME_STOP_MIN_PROFIT_PERCENT = get_float('TIME_STOP_MIN_PROFIT_PERCENT', 0.2)
+TIME_STOP_MAX_DEFER_MINUTES = get_int('TIME_STOP_MAX_DEFER_MINUTES', 60)
+TIME_STOP_DEFER_MAX_LOSS_PERCENT = get_float('TIME_STOP_DEFER_MAX_LOSS_PERCENT', 0.5)
+ENABLE_MFE_PULLBACK_EXIT = get_bool('ENABLE_MFE_PULLBACK_EXIT', False)
+MFE_PULLBACK_ARM_PERCENT = get_float('MFE_PULLBACK_ARM_PERCENT', 1.0)
+MFE_PULLBACK_GIVEBACK_PERCENT = get_float('MFE_PULLBACK_GIVEBACK_PERCENT', 0.5)
+ENABLE_MAE_FAIL_EXIT = get_bool('ENABLE_MAE_FAIL_EXIT', False)
+MAE_FAIL_STOP_PERCENT = get_float('MAE_FAIL_STOP_PERCENT', 0.8)
+
+# 기타 파라미터
+SLIPPAGE_BUY_PERCENT = get_float('SLIPPAGE_BUY_PERCENT', 0.1)
+SLIPPAGE_SELL_PERCENT = get_float('SLIPPAGE_SELL_PERCENT', 0.1)
+POLL_INTERVAL_SECONDS = get_int('POLL_INTERVAL_SECONDS', 5)
+SIGNAL_COOLDOWN_SECONDS = get_int('SIGNAL_COOLDOWN_SECONDS', 60)
+FEE_RATE = get_float('FEE_RATE', 0.05)
+DAY_MAX_LOSS_PERCENT = get_float('DAY_MAX_LOSS_PERCENT', 5.0)
+MAX_OPEN_POSITIONS = get_int('MAX_OPEN_POSITIONS', 1)
+MAX_CONSECUTIVE_LOSSES = get_int('MAX_CONSECUTIVE_LOSSES', 3)
+REENTRY_COOLDOWN_SECONDS = get_int('REENTRY_COOLDOWN_SECONDS', 300)
+ENTRY_PROTECTION_SECONDS = get_int('ENTRY_PROTECTION_SECONDS', 15)
+MIN_HOLD_SECONDS_FOR_BTC_EXIT = get_int('MIN_HOLD_SECONDS_FOR_BTC_EXIT', 30)
+
+# TODO(main/strategy-unused): Below settings are kept for compatibility/future expansion.
+# - BTC_TREND_LOOKBACK
+# - PUMP_LOOKBACK_SECONDS
+# - MAX_ENTRY_CHANGE_PERCENT
+# - FEE_RATE
+
+# ENTRY RELAX MODE
+ENTRY_RELAX_MODE = get_bool('ENTRY_RELAX_MODE', True)
+ENTRY_RELAXED_MIN_UP_CANDLES = get_int('ENTRY_RELAXED_MIN_UP_CANDLES', 1)
+ENTRY_RELAXED_MIN_TICK_SPEED_PERCENT = get_float('ENTRY_RELAXED_MIN_TICK_SPEED_PERCENT', 0.1)
+ENTRY_RELAXED_VOLUME_MULTIPLIER = get_float('ENTRY_RELAXED_VOLUME_MULTIPLIER', 1.5)
+ENTRY_RELAXED_PUMP_THRESHOLD_PERCENT = get_float('ENTRY_RELAXED_PUMP_THRESHOLD_PERCENT', 0.5)
+ENTRY_RELAXED_MAX_RECENT_SPIKE_PERCENT = get_float('ENTRY_RELAXED_MAX_RECENT_SPIKE_PERCENT', 1.0)
+RELAXED_REQUIRE_POSITIVE_CHANGE = get_bool('RELAXED_REQUIRE_POSITIVE_CHANGE', True)
+RELAXED_REQUIRE_RISE_OR_SPEED = get_bool('RELAXED_REQUIRE_RISE_OR_SPEED', True)
+
+# 연결 상태 메모 (single source of truth: config.py)
+# - SIGNAL_COOLDOWN_SECONDS: state.can_send_signal에서 사용
+# - REENTRY_COOLDOWN_SECONDS: state.can_open_position에서 사용
+# - ENTRY_PROTECTION_SECONDS: broker/main에서 진입 직후 보호 구간 계산에 사용
+# - MIN_HOLD_SECONDS_FOR_BTC_EXIT: main의 BTC 청산 가드에서 사용
+# - RELAXED_REQUIRE_POSITIVE_CHANGE / RELAXED_REQUIRE_RISE_OR_SPEED: strategy RELAXED 필수조건에서 사용
+
+# 경고 및 요약 출력
+if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+	print('⚠️  TELEGRAM 관련 환경 변수가 누락되었습니다. 알림 기능이 정상 동작하지 않을 수 있습니다.')
+if (not UPBIT_ACCESS_KEY or not UPBIT_SECRET_KEY) and not DRY_RUN:
+	print('⚠️  UPBIT 관련 환경 변수가 누락되었습니다. 실거래가 불가합니다. (DRY_RUN 모드에서는 무시)')
+
+def print_config_summary():
+	print('===== 현재 설정 요약 =====')
+	print(f'DRY_RUN: {"ON" if DRY_RUN else "OFF"}')
+	print(f'BTC 필터: {"ON" if BTC_FILTER_ENABLED else "OFF"}')
+	print(f'ENTRY_RELAX_MODE: {"ON" if ENTRY_RELAX_MODE else "OFF"}')
+	print(f'BUY_AMOUNT_KRW: {BUY_AMOUNT_KRW}')
+	print('========================')
+
+print_config_summary()

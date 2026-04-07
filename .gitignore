@@ -1,0 +1,71 @@
+# -------------------------
+# Secrets / Environment
+# -------------------------
+.env
+.env.*
+!.env.example
+
+# -------------------------
+# Python virtual environment
+# -------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# -------------------------
+# Python cache / build artifacts
+# -------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# -------------------------
+# Logs
+# -------------------------
+*.log
+logs/
+run.log
+
+# -------------------------
+# Runtime state / local bot files
+# -------------------------
+bot_control.json
+bot_runtime_status.json
+
+# -------------------------
+# Trading data / backups / reports (local artifacts)
+# -------------------------
+trades.json
+post_exit_prices.json
+trades.backup*.json
+trades_autofix_report*.json
+
+# -------------------------
+# VS Code
+# -------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+# -------------------------
+# macOS
+# -------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# -------------------------
+# Jupyter (if used later)
+# -------------------------
+.ipynb_checkpoints/
